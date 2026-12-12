@@ -1,69 +1,62 @@
-# PyHub: Developer Analytics Platform
+# Candidate Hiring Platform
 
-PyHub is a full-stack developer analytics platform built with a modern Bento Grid design. It allows developers to track their project activity and provides admins with a comprehensive dashboard to monitor user performance.
+A web portal for academic recruitment. Candidates sign up and fill in a nine-step application, and admins review every applicant from one dashboard.
 
-## 🚀 Features
+**Stack:** React 19, TypeScript, Vite, Tailwind CSS 4 · FastAPI, SQLAlchemy, SQLite · JWT authentication
 
-- **Full-Stack Architecture**: Express.js backend with a React frontend.
-- **Bento Grid Design**: A high-density, modern UI for data visualization.
-- **Secure Authentication**: Session-based auth with `express-session` and `bcryptjs`.
-- **SQL Database**: Persistent storage using SQLite (`better-sqlite3`).
-- **Developer Dashboard**: Real-time project stats, commit activity, and backend logs.
-- **Admin Control Center**: Manage users and view detailed analytics for any developer on the platform.
+## Features
 
-## 🛠️ Tech Stack
+- **Accounts:** signup and login with bcrypt-hashed passwords and JWT tokens
+- **Nine-step application form:** post applied for, personal details, contact details, education, research, work experience, publications, academic contributions and references
+- **Saved progress:** candidates can come back and edit their application, which gets an ID such as `APP-C2939889`
+- **Admin dashboard:** search users by email and open any candidate's application
+- **Role checks:** admin endpoints reject anyone who isn't an admin
 
-- **Frontend**: React 19, Tailwind CSS 4, Lucide React, Recharts, Motion.
-- **Backend**: Node.js, Express, tsx.
-- **Database**: SQLite (pyhub.db).
-- **Tooling**: Vite, TypeScript.
+## Run it locally
 
-## 🏃‍♂️ Getting Started
+You need Python 3.10+ and Node.js 18+.
 
-### Prerequisites
+```bash
+npm install
+npm run dev
+```
 
-- Node.js (v18 or higher)
-- npm
+`npm run dev` installs the Python packages, then starts the API on port 8000 and the website on port 3000. Open http://localhost:3000. A virtual environment is recommended.
 
-### Installation
+### Login signing key
 
-1. **Install dependencies**:
-   ```bash
-   npm install
-   ```
+Set `JWT_SECRET_KEY` to a long random value in your shell before starting. Without it, the server makes a new key each time it starts, which logs everyone out.
 
-2. **Environment Setup**:
-   Ensure you have a `.env` file (you can copy from `.env.example`). For local development, the `GEMINI_API_KEY` is optional unless you use AI features.
+### Create an admin
 
-### Running the Project
+Every new account is a candidate. Sign up first, then change the role in the database:
 
-1. **Start the development server**:
-   ```bash
-   npm run dev
-   ```
-   This command runs `tsx server.ts`, which starts the Express backend and integrates Vite as middleware.
+```bash
+python -c "import sqlite3; db = sqlite3.connect('candidate_hiring.db'); db.execute('UPDATE users SET role=? WHERE email=?', ('admin', 'you@example.com')); db.commit()"
+```
 
-2. **Access the app**:
-   Open [http://localhost:3000](http://localhost:3000) in your browser.
+## API
 
-## 🔑 Default Credentials
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | `/api/auth/signup` | Public |
+| POST | `/api/auth/login` | Public |
+| GET | `/api/me` | Logged in |
+| GET, POST | `/api/candidate/details` | Logged in |
+| GET | `/api/admin/users` | Admin |
+| GET | `/api/admin/candidate-details/{user_id}` | Admin |
 
-### Admin User
-- **Email**: `admin@pyhub.dev`
-- **Password**: `admin123`
+FastAPI also serves interactive docs at http://localhost:8000/docs.
 
-### Regular User
-- You can create a new account using the **Register** link on the authentication page.
+## Project structure
 
-## 📁 Project Structure
+```
+backend/    FastAPI app: routes, models, schemas, auth
+frontend/   React app: auth, application form, dashboards
+```
 
-- `server.ts`: Express server, API routes, and database initialization.
-- `src/App.tsx`: Main entry point for the React application and routing.
-- `src/components/Auth.tsx`: Login and Registration interface.
-- `src/components/Dashboard.tsx`: Developer-facing analytics.
-- `src/components/AdminDashboard.tsx`: Admin-facing user management and analytics.
-- `pyhub.db`: SQLite database file (generated on first run).
+## Known gaps
 
-## 📝 License
-
-This project is licensed under the Apache-2.0 License.
+- The admin **System Stats** page calls `/api/stats`, which the backend doesn't have yet, so it shows no data.
+- CORS allows every origin. Restrict it before deploying.
+- There are no automated tests yet.

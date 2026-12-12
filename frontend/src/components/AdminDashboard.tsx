@@ -23,7 +23,9 @@ export default function AdminDashboard() {
   const [search, setSearch] = useState('');
 
   useEffect(() => {
-    fetch('/api/admin/users')
+    fetch('/api/admin/users', {
+      headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+    })
       .then(res => res.json())
       .then(data => setUsers(data))
       .finally(() => setLoading(false));
